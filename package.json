@@ -1,6 +1,7 @@
 {
   "name": "postgres-everything",
   "private": true,
+  "packageManager": "pnpm@11.20.0",
   "scripts": {
     "dev": "pnpm --parallel --filter ./apps/* dev",
     "build": "pnpm --filter @postgres-everything/shared build && pnpm --recursive --filter ./apps/* build"

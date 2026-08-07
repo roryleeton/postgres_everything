@@ -14,10 +14,22 @@ services:
       timeout: 5s
       retries: 5
 
+  shared:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: pnpm --filter @postgres-everything/shared dev
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/packages/shared/node_modules
+      - shared_dist:/app/packages/shared/dist
+
   api:
-    image: node:22-slim
-    working_dir: /app
-    command: sh -c "corepack enable && pnpm --filter @postgres-everything/api dev"
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: pnpm --filter @postgres-everything/api dev
     environment:
       DATABASE_URL: postgresql://app:app@postgres:5432/app
       PORT: 3001
@@ -25,21 +37,37 @@ services:
     ports: ["3001:3001"]
     volumes:
       - .:/app
+      - /app/node_modules
+      - /app/apps/api/node_modules
+      - /app/apps/api/dist
+      - /app/packages/shared/node_modules
+      - shared_dist:/app/packages/shared/dist
     depends_on:
       postgres:
         condition: service_healthy
+      shared:
+        condition: service_started
 
   web:
-    image: node:22-slim
-    working_dir: /app
-    command: sh -c "corepack enable && pnpm --filter @postgres-everything/web dev"
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: pnpm --filter @postgres-everything/web dev
     environment:
       API_URL: http://api:3001
     ports: ["3000:3000"]
     volumes:
       - .:/app
+      - /app/node_modules
+      - /app/apps/web/node_modules
+      - /app/apps/web/.next
+      - /app/packages/shared/node_modules
+      - shared_dist:/app/packages/shared/dist
     depends_on:
-      - api
+      api:
+        condition: service_started
+      shared:
+        condition: service_started
 
   adminer:
     image: adminer
@@ -49,3 +77,4 @@ services:
 
 volumes:
   pg_data:
+  shared_dist:
