@@ -1,11 +1,3 @@
-import { Header } from "@/components/Header";
-import { Main } from "@/components/Main";
-
-export default function Page() {
-  return (
-    <>
-      <Header />
-      <Main />
-    </>
-  );
+export default function DashboardPage() {
+  return <h1>Dashboard</h1>;
 }

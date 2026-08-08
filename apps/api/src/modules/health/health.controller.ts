@@ -11,9 +11,13 @@ export class HealthController {
   async check(): Promise<HealthResponse> {
     try {
       const { rows } = await this.db.execute<{ version: string }>(sql`select version()`);
-      return { status: "ok", database: { connected: true, version: rows[0]?.version ?? null } };
-    } catch {
-      return { status: "error", database: { connected: false, version: null } };
+      return { status: "ok", database: { connected: true, version: rows[0]?.version ?? null }, error: null };
+    } catch (err) {
+      return {
+        status: "error",
+        database: { connected: false, version: null },
+        error: err instanceof Error ? err.message : String(err),
+      };
     }
   }
 }
