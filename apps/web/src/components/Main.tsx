@@ -2,6 +2,6 @@ import type { ReactNode } from "react";
 
 export function Main({ children }: { children: ReactNode }) {
 	return (
-		<main className="px-6 py-4">{children}</main>
+		<main className="min-h-0 flex-1 overflow-y-auto px-6 pb-4">{children}</main>
 	);
 }

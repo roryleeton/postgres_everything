@@ -15,7 +15,7 @@ export const metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={cn("font-mono", jetbrainsMono.variable)}>
-      <body>
+      <body className="flex h-svh flex-col">
         <Header />
         <Main>{children}</Main>
       </body>
