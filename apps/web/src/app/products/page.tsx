@@ -13,8 +13,16 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 
+/** Number of products fetched per page. */
 const PAGE_SIZE = 12;
 
+/**
+ * Fetches one page of products from the API's `/products` endpoint.
+ *
+ * @param page - 1-indexed page number to request.
+ * @returns The parsed response on success, or `fetchError` set with a
+ * message if the request failed or returned a non-OK status.
+ */
 async function getProducts(
   page: number,
 ): Promise<{ result: ProductListResponse | null; fetchError: string | null }> {
@@ -30,6 +38,15 @@ async function getProducts(
   }
 }
 
+/**
+ * Builds the list of page numbers/ellipses to render in the pagination bar:
+ * always keeps the first, last, current, and adjacent pages, collapsing any
+ * gaps between them into `"ellipsis"` entries.
+ *
+ * @param current - The currently active page number.
+ * @param total - Total number of pages available.
+ * @returns Page numbers and `"ellipsis"` markers in display order.
+ */
 function buildPageItems(current: number, total: number): (number | "ellipsis")[] {
   const keep = new Set<number>([1, total, current, current - 1, current + 1]);
   const sorted = [...keep].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
@@ -43,6 +60,15 @@ function buildPageItems(current: number, total: number): (number | "ellipsis")[]
   return items;
 }
 
+/**
+ * Server component rendering the paginated products grid at `/products`.
+ * Reads the page number from the `?page=` query param, fetches that page
+ * from the API, and renders either the product cards and pagination
+ * controls or a load-failure message.
+ *
+ * @param props.searchParams - Route search params; `page` selects the page (defaults to 1).
+ * @returns The rendered products page.
+ */
 export default async function ProductsPage({
   searchParams,
 }: {

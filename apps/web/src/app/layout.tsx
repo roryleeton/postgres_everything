@@ -12,6 +12,13 @@ export const metadata = {
   title: "postgres-everything",
 };
 
+/**
+ * App Router root layout. Sets the document shell (mono font, `Header`,
+ * scrollable `Main`) that wraps every page.
+ *
+ * @param props.children - The active page/route content.
+ * @returns The `<html>`/`<body>` document shell.
+ */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={cn("font-mono", jetbrainsMono.variable)}>
