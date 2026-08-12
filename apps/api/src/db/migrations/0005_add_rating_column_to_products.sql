@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD COLUMN "rating" numeric(1, 2);

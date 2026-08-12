@@ -2,24 +2,35 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { products, product_categories } from './schema';
 
+/** Number of random products generated per category. */
 const PRODUCTS_PER_CATEGORY = 500;
+
+/** Max number of product rows inserted per `INSERT` statement. */
 const BATCH_SIZE = 500;
 
+/** Placeholder body text used as the `description` for every seeded product. */
 const DESCRIPTION =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore ' +
   'et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut ' +
   'aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse ' +
   'cillum dolore eu fugiat nulla pariatur.';
 
+/** Pool of fake brand names used to build random product names. */
 const BRANDS = [
   'Zenlyte', 'Corvex', 'Nimbus', 'Orbex', 'Vantage', 'Halcyon', 'Kinetix', 'Solace',
   'Meridian', 'Trueform', 'Ampli', 'Novaris', 'Sturdy', 'Brightline', 'Foundry',
 ];
 
+/** Pool of colour names used to build random product `attributes.colours`. */
 const COLOURS = [
   'Black', 'White', 'Silver', 'Space Grey', 'Midnight Blue', 'Red', 'Green', 'Rose Gold', 'Graphite', 'Ivory',
 ];
 
+/**
+ * Describes one seedable product category: the name persisted to
+ * {@link product_categories}, name-building vocabulary, and the pools used
+ * to generate that category's `features` and unique `attributes`.
+ */
 type Category = {
   name: string;
   baseNames: string[];
@@ -27,6 +38,7 @@ type Category = {
   uniqueAttributes: Record<string, string[]>;
 };
 
+/** All categories seeded into the database, each with its own naming and attribute pools. */
 const CATEGORIES: Category[] = [
   { name: 'Smartphones', baseNames: ['Pulse', 'Nova', 'Aero', 'Zenith'],
     features: ['waterproof', 'fast charging', 'wireless charging', 'face unlock', 'dual SIM', '5G'],
@@ -90,20 +102,47 @@ const CATEGORIES: Category[] = [
     uniqueAttributes: { resolution: ['12MP', '24MP', '45MP', '4K video'], storage: ['SD card', '64GB internal', '128GB internal'] } },
 ];
 
+/**
+ * Returns a random integer in the inclusive range `[min, max]`.
+ *
+ * @param min - Lower bound (inclusive).
+ * @param max - Upper bound (inclusive).
+ * @returns A random integer between `min` and `max`.
+ */
 function randomInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
+/**
+ * Picks a single random element from an array.
+ *
+ * @param items - Array to pick from; must be non-empty.
+ * @returns A randomly selected element of `items`.
+ */
 function randomChoice<T>(items: T[]): T {
   return items[randomInt(0, items.length - 1)];
 }
 
+/**
+ * Picks a random subset of an array, of random size between `min` and `max`.
+ *
+ * @param items - Array to sample from.
+ * @param min - Minimum number of items to return.
+ * @param max - Maximum number of items to return.
+ * @returns A shuffled, randomly-sized subset of `items` (capped at `items.length`).
+ */
 function randomSubset<T>(items: T[], min: number, max: number): T[] {
   const count = Math.min(items.length, randomInt(min, max));
   const shuffled = [...items].sort(() => Math.random() - 0.5);
   return shuffled.slice(0, count);
 }
 
+/**
+ * Generates a plausible-looking model number/suffix (e.g. "X482", "Pro 37")
+ * by picking a random template and filling it in.
+ *
+ * @returns A randomly generated model number string.
+ */
 function randomModelNumber(): string {
   const templates: Array<() => string> = [
     () => `${randomChoice(['X', 'S', 'Z', 'G', 'R', 'M'])}${randomInt(100, 999)}`,
@@ -115,6 +154,12 @@ function randomModelNumber(): string {
   return randomChoice(templates)();
 }
 
+/**
+ * Generates a random price string in the `$50`–`$4000` range, formatted
+ * with a `.00`, `.50`, or `.99` ending.
+ *
+ * @returns A decimal price string suitable for the `products.price` column.
+ */
 function randomPrice(): string {
   const whole = randomInt(50, 4000);
   const roll = Math.random();
@@ -123,10 +168,25 @@ function randomPrice(): string {
   return `${whole}.00`;
 }
 
+/**
+ * Builds a random product name from a brand, one of the category's base
+ * names, and a generated model number.
+ *
+ * @param category - Category to draw the base name from.
+ * @returns A generated product name, e.g. "Zenlyte Pulse X482".
+ */
 function randomProductName(category: Category): string {
   return `${randomChoice(BRANDS)} ${randomChoice(category.baseNames)} ${randomModelNumber()}`;
 }
 
+/**
+ * Builds the random `attributes` JSON blob for a seeded product: a subset
+ * of the category's features, a subset of colours, and one random value
+ * per entry in the category's `uniqueAttributes`.
+ *
+ * @param category - Category whose feature/attribute pools to sample from.
+ * @returns The generated attributes object stored in `products.attributes`.
+ */
 function randomAttributes(category: Category): Record<string, unknown> {
   const uniqueValues = Object.fromEntries(
     Object.entries(category.uniqueAttributes).map(([key, values]) => [key, randomChoice(values)]),
@@ -138,6 +198,14 @@ function randomAttributes(category: Category): Record<string, unknown> {
   };
 }
 
+/**
+ * Standalone CLI entry point that seeds the database with fake products.
+ * Ensures every entry in {@link CATEGORIES} exists in `product_categories`,
+ * then inserts {@link PRODUCTS_PER_CATEGORY} randomly generated products per
+ * category, in batches of {@link BATCH_SIZE}. Not part of Nest's DI graph.
+ *
+ * @returns Resolves once all categories and products have been inserted and the pool is closed.
+ */
 async function main() {
   const pool = new Pool({
     connectionString: process.env.DATABASE_URL ?? 'postgresql://app:app@localhost:5432/app',

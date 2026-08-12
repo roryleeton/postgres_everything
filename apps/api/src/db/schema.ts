@@ -1,6 +1,10 @@
 // Define your Drizzle tables here, then run `pnpm --filter api db:generate` to create a migration.
 import { integer, jsonb, numeric, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 
+/**
+ * A single product listing. References {@link product_categories} via
+ * `category` (nullable, set null on category delete).
+ */
 export const products = pgTable('products', {
   id: serial('id').primaryKey(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -9,9 +13,11 @@ export const products = pgTable('products', {
   name: text('name'),
   description: text('description'),
   price: numeric('price', { precision: 10, scale: 2 }).notNull(),
+  rating: numeric('rating', { precision: 1, scale: 2 }),
   attributes: jsonb('attributes'),
 });
 
+/** A product category. Referenced by {@link products}. */
 export const product_categories = pgTable('product_categories', {
 	id: serial('id').primaryKey(),
 	name: text('name').notNull(),

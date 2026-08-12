@@ -36,6 +36,13 @@
       "when": 1786207237657,
       "tag": "0004_create_product_description_column",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1786307496714,
+      "tag": "0005_add_rating_column_to_products",
+      "breakpoints": true
     }
   ]
 }
