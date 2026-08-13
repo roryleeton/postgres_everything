@@ -74,8 +74,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "rating,": {
-          "name": "rating,",
+        "rating": {
+          "name": "rating",
           "type": "numeric(1, 2)",
           "primaryKey": false,
           "notNull": false
