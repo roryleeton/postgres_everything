@@ -52,3 +52,44 @@ export const ProductListQuerySchema = z.object({
 
 /** Inferred type of {@link ProductListQuerySchema}. */
 export type ProductListQuery = z.infer<typeof ProductListQuerySchema>;
+
+/**
+ * A single search suggestion. Deliberately leaner than {@link ProductSchema} —
+ * the search dropdown only renders a name and a price, so the (large)
+ * `description` and `attributes` fields are not sent.
+ */
+export const ProductSuggestionSchema = z.object({
+  id: z.number().int(),
+  name: z.string().nullable(),
+  price: z.string(),
+  category: z.number().int().nullable(),
+});
+
+/** Inferred type of {@link ProductSuggestionSchema}. */
+export type ProductSuggestion = z.infer<typeof ProductSuggestionSchema>;
+
+/** Shape of the API's `/products/search` response: ranked suggestions plus the query they matched. */
+export const ProductSearchResponseSchema = z.object({
+  data: z.array(ProductSuggestionSchema),
+  q: z.string(),
+});
+
+/** Inferred type of {@link ProductSearchResponseSchema}. */
+export type ProductSearchResponse = z.infer<typeof ProductSearchResponseSchema>;
+
+/**
+ * Query params accepted by the `/products/search` endpoint. Unlike
+ * {@link ProductListQuerySchema} there is no sensible default for `q`, so a
+ * missing or blank term fails validation and the endpoint returns no results.
+ *
+ * `limit` uses `.catch()` rather than `.default()` so an out-of-range value is
+ * clamped back to 8 instead of failing the whole object and discarding an
+ * otherwise valid `q`.
+ */
+export const ProductSearchQuerySchema = z.object({
+  q: z.string().trim().min(1).max(100),
+  limit: z.coerce.number().int().min(1).max(20).catch(8),
+});
+
+/** Inferred type of {@link ProductSearchQuerySchema}. */
+export type ProductSearchQuery = z.infer<typeof ProductSearchQuerySchema>;

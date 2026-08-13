@@ -57,6 +57,13 @@
       "when": 1786629511410,
       "tag": "0007_create_orders_table",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1786632183914,
+      "tag": "0008_product_search",
+      "breakpoints": true
     }
   ]
 }

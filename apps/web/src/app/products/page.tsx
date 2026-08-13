@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ProductListResponse } from "@postgres-everything/shared";
 import { Card, CardHeader, CardTitle, CardDescription, CardFooter, CardAction } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ProductSearch } from "@/components/ProductSearch";
 import {
   Pagination,
   PaginationContent,
@@ -93,6 +94,10 @@ export default async function ProductsPage({
 
   return (
     <section className="flex h-full w-full flex-col gap-6 overflow-hidden px-9 pt-9 pb-6">
+      <div className="shrink-0">
+        <ProductSearch />
+      </div>
+
       <div className="grid min-h-0 flex-1 grid-cols-4 grid-rows-3 gap-8">
         {products.map((product) => (
           <Card key={product.id} className="min-h-0 gap-2 pt-0">
