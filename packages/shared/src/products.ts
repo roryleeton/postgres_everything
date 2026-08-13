@@ -44,10 +44,14 @@ export type ProductListResponse = z.infer<typeof ProductListResponseSchema>;
  * Query params accepted by the `/products` list endpoint. Values are
  * coerced from strings (as received in a query string) with defaults
  * applied when omitted or invalid.
+ *
+ * Each field uses `.catch()` rather than `.default()` so a bad value only
+ * costs that field. With `.default()`, one out-of-range param failed the whole
+ * object, so `?page=5&pageSize=999` silently served page 1 rather than page 5.
  */
 export const ProductListQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(50).default(12),
+  page: z.coerce.number().int().min(1).catch(1),
+  pageSize: z.coerce.number().int().min(1).max(50).catch(12),
 });
 
 /** Inferred type of {@link ProductListQuerySchema}. */

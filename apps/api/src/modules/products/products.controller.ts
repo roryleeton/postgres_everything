@@ -13,16 +13,19 @@ export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   /**
-   * Lists products, paginated. Falls back to `page=1, pageSize=12` if the
-   * query string doesn't validate against `ProductListQuerySchema`.
+   * Lists products, paginated. Each param falls back to its own default
+   * (`page=1`, `pageSize=12`) when missing or invalid, independently of the
+   * other — a bad `pageSize` no longer discards a valid `page`.
+   *
+   * Every field of `ProductListQuerySchema` uses `.catch()`, so parsing an
+   * object cannot throw and no failure branch is needed here.
    *
    * @param query - Raw query params, expected to contain `page`/`pageSize`.
    * @returns A page of products from {@link ProductsService.findPage}.
    */
   @Get()
   async list(@Query() query: Record<string, unknown>): Promise<ProductListResponse> {
-    const parsed = ProductListQuerySchema.safeParse(query);
-    const { page, pageSize } = parsed.success ? parsed.data : { page: 1, pageSize: 12 };
+    const { page, pageSize } = ProductListQuerySchema.parse(query);
     return this.productsService.findPage(page, pageSize);
   }
 
